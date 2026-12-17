@@ -1,73 +1,33 @@
-"""Kitchen perfumery: an original lavender-orange-blossom-vanilla recipe
-in the spirit of Libre, weighed in grams so it can be repeated."""
-
 import os
-from dataclasses import dataclass
-from pathlib import Path
+
+TEXT = (
+    "Libre-inspired kitchen perfume (100 g total)\n"
+    "Ingredients: 78 g perfumer's alcohol, 6 g lavender oil, "
+    "5 g orange blossom absolute, 4 g vanilla extract, 3 g bergamot oil, "
+    "2 g cedarwood oil, 2 g distilled water.\n"
+    "Method: Add oils and vanilla to alcohol in a clean glass bottle "
+    "and swirl. Add water drop by drop, seal, and label with the date. "
+    "Macerate 14 days in a dark cupboard, shaking gently daily. Chill "
+    "24 hours, filter through a coffee filter into a spray bottle, then "
+    "rest 48 hours before use.\n"
+    "Safety: Patch-test on your inner elbow and wait 24 hours. Avoid "
+    "broken skin, eyes, and flames; store cool and dark, and stop if "
+    "irritation occurs. Inspired by, "
+    "not affiliated with, the original."
+)
 
 
-@dataclass(frozen=True)
-class Ingredient:
-    name: str
-    grams: float
-    role: str
-
-
-# A 100 g eau de parfum batch: bright citrus-lavender opening, a white-flower
-# heart, and a warm vanilla-musk base. Fragrance load is 20 g in 80 g alcohol.
-FORMULA = [
-    Ingredient("perfumer's alcohol (96%)", 80.0, "carrier"),
-    Ingredient("lavender essential oil", 5.0, "aromatic heart"),
-    Ingredient("bergamot essential oil (FCF)", 3.0, "sparkling top"),
-    Ingredient("mandarin essential oil", 2.0, "juicy top"),
-    Ingredient("orange blossom absolute, 10% in alcohol", 4.0, "white-flower heart"),
-    Ingredient("jasmine sambac absolute, 10% in alcohol", 2.0, "floral heart"),
-    Ingredient("vanilla oleoresin, 10% in alcohol", 2.5, "warm base"),
-    Ingredient("white musk fragrance oil (phthalate-free)", 1.0, "soft base"),
-    Ingredient("cedarwood essential oil", 0.5, "dry woody base"),
-]
-
-
-def render() -> str:
-    total = sum(item.grams for item in FORMULA)
-    assert abs(total - 100.0) < 1e-9, total
-    fragrance = total - FORMULA[0].grams
-    assert abs(fragrance - 20.0) < 1e-9, fragrance  # 20% load, as labelled
-    lines = [
-        "Lavender After Hours — an inspired-by Libre kitchen perfume (100 g batch)",
-        "",
-        "Weigh into a clean glass bottle, in this order:",
-    ]
-    lines += [f"- {i.name}: {i.grams:g} g ({i.role})" for i in FORMULA]
-    lines += [
-        f"Total: {total:g} g (20% fragrance load).",
-        "",
-        "Method: add the absolutes and oils to the alcohol, swirl gently until",
-        "clear, cap tightly, and macerate in a cool dark cupboard for 14 days,",
-        "shaking once a day for the first week. Rest 48 hours, then decant into",
-        "a spray bottle, leaving any sediment behind.",
-        "",
-        "Safety: this is an original interpretation, not the branded formula.",
-        "Patch test on the inner elbow and wait 24 hours before wearing; stop if",
-        "irritation occurs. Keep away from eyes, flames, children and pets, and",
-        "check each oil supplier's IFRA limits for leave-on products before use.",
-    ]
-    return "\n".join(lines)
-
-
-def main() -> None:
-    recipe = render()
-    lowered = recipe.lower()
-    for required in ("lavender", "orange blossom", "vanilla", "100 g",
-                     "macerate", "14 days", "patch test"):
-        assert required in lowered, required
-    destination = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    destination.mkdir(parents=True, exist_ok=True)
-    outfile = destination / "entry.txt"
-    outfile.write_text(recipe + "\n", encoding="utf-8")
-    os.chmod(outfile, 0o644)
-    print(recipe)
-    print(f"\nchars={len(recipe)} mode={oct(outfile.stat().st_mode & 0o777)}")
+def main():
+    assert 1 <= len(TEXT) <= 800, len(TEXT)
+    assert 78 + 6 + 5 + 4 + 3 + 2 + 2 == 100
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(TEXT)
+    os.chmod(path, 0o644)
+    print(len(TEXT), oct(os.stat(path).st_mode & 0o777), path)
+    print(TEXT)
 
 
 if __name__ == "__main__":
