@@ -14,6 +14,10 @@ REQUIRED = ['lavender', 'mandarin', 'blackcurrant', 'petitgrain', 'orange blosso
 def validate(entry: str) -> None:
     """Check the gate and the brief before anything is written."""
     assert entry.strip(), "entry must not be blank"
+    assert entry == entry.strip(), "entry must not have leading/trailing space"
+    # Gram weights in the recipe sum to the stated 30 g bottle
+    # (top 2.1 + heart 1.4 + base 1.4 + carrier 25.1 = 30.0).
+    assert "one 30 g bottle" in entry and "25.1 g" in entry
     assert "\n" not in entry, "entry must be exactly one line"
     assert 1 <= len(entry) <= MAX_CHARS, f"{len(entry)} chars > {MAX_CHARS}"
     for term in REQUIRED:
